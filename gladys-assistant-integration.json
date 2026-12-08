@@ -1,177 +1,642 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Sagemcom F@st",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Sagemcom F@st boxes: presence of your devices, Internet, rates, model and firmware, reboot.",
+    "fr": "Box Sagemcom F@st : présence des appareils, Internet, débits, modèle et firmware, redémarrage.",
+    "de": "Sagemcom-F@st-Boxen: Anwesenheit deiner Geräte, Internet, Datenraten, Modell und Firmware, Neustart.",
+    "es": "Routers Sagemcom F@st: presencia, Internet, velocidades, modelo y firmware, reinicio."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-sagemcom:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-sagemcom/main/cover.png",
+  "categories": ["network"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Sagemcom box",
+        "fr": "Votre box Sagemcom",
+        "de": "Deine Sagemcom-Box",
+        "es": "Su router Sagemcom"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sagemcom F@st boxes of many operators (F@st 5280, 5366, 5655, 5670, 5866, 3896…), through the JSON-req API of their web interface, on the local network. Box SFR and Bbox have their own integrations.",
+        "fr": "Box Sagemcom F@st de nombreux opérateurs (F@st 5280, 5366, 5655, 5670, 5866, 3896…), par l'API JSON-req de leur interface web, sur le réseau local. Box SFR et Bbox ont leurs propres intégrations.",
+        "de": "Sagemcom-F@st-Boxen vieler Anbieter (F@st 5280, 5366, 5655, 5670, 5866, 3896…), über die JSON-req-API ihrer Weboberfläche im lokalen Netz. Box SFR und Bbox haben eigene Integrationen.",
+        "es": "Routers Sagemcom F@st de muchos operadores (F@st 5280, 5366, 5655, 5670, 5866, 3896…), por la API JSON-req de su interfaz web, en la red local. Box SFR y Bbox tienen sus propias integraciones."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-sagemcom#readme",
+          "label": {
+            "en": "Documentation",
+            "fr": "Documentation",
+            "de": "Dokumentation",
+            "es": "Documentación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Box address",
+        "fr": "Adresse de la box",
+        "de": "Adresse der Box",
+        "es": "Dirección del router"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "Local address of the web interface of the box, with :port if needed. Start with https:// if the box only answers in HTTPS.",
+        "fr": "Adresse locale de l'interface web de la box, avec :port au besoin. Commencez par https:// si la box ne répond qu'en HTTPS.",
+        "de": "Lokale Adresse der Weboberfläche der Box, bei Bedarf mit :Port. Beginne mit https://, wenn die Box nur über HTTPS antwortet.",
+        "es": "Dirección local de la interfaz web del router, con :puerto si hace falta. Empiece por https:// si el router solo responde en HTTPS."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.1",
+        "fr": "ex. 192.168.1.1",
+        "de": "z. B. 192.168.1.1",
+        "es": "p. ej. 192.168.1.1"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": ""
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "User name",
+        "fr": "Nom d'utilisateur",
+        "de": "Benutzername",
+        "es": "Nombre de usuario"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
+      "description": {
+        "en": "The user of the web interface of the box, often admin (see the label under the box).",
+        "fr": "L'utilisateur de l'interface web de la box, souvent admin (voir l'étiquette sous la box).",
+        "de": "Der Benutzer der Weboberfläche der Box, oft admin (siehe Aufkleber unter der Box).",
+        "es": "El usuario de la interfaz web del router, a menudo admin (vea la etiqueta bajo el router)."
+      },
+      "placeholder": {
+        "en": "e.g. admin",
+        "fr": "ex. admin",
+        "de": "z. B. admin",
+        "es": "p. ej. admin"
+      },
       "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "default": ""
     },
     {
-      "key": "unit",
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      }
+    },
+    {
+      "key": "encryption",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
+      "label": {
+        "en": "Password hashing",
+        "fr": "Hachage du mot de passe",
+        "de": "Passwort-Hash",
+        "es": "Hash de la contraseña"
+      },
+      "description": {
+        "en": "Automatic tries MD5, then SHA-512. Choose it by hand if the box logs a failed login at each start.",
+        "fr": "Automatique essaie MD5, puis SHA-512. Choisissez-le à la main si la box note une connexion échouée à chaque démarrage.",
+        "de": "Automatisch versucht MD5, dann SHA-512. Wähle ihn von Hand, wenn die Box bei jedem Start eine fehlgeschlagene Anmeldung meldet.",
+        "es": "Automático prueba MD5 y luego SHA-512. Elíjalo a mano si el router registra un inicio de sesión fallido en cada arranque."
+      },
+      "default": "auto",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "fr": "Automatique",
+            "de": "Automatisch",
+            "es": "Automático"
+          }
+        },
+        {
+          "value": "md5",
+          "label": {
+            "en": "MD5",
+            "fr": "MD5",
+            "de": "MD5",
+            "es": "MD5"
+          }
+        },
+        {
+          "value": "sha512",
+          "label": {
+            "en": "SHA-512",
+            "fr": "SHA-512",
+            "de": "SHA-512",
+            "es": "SHA-512"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "key": "poll_interval",
+      "type": "select",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
       },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "description": {
+        "en": "How often the box is read (one request). The rates are averages over this interval.",
+        "fr": "Fréquence de lecture de la box (une requête). Les débits sont des moyennes sur cet intervalle.",
+        "de": "Wie oft die Box abgefragt wird (eine Anfrage). Die Datenraten sind Mittelwerte über dieses Intervall.",
+        "es": "Frecuencia de lectura del router (una petición). Las velocidades son promedios sobre este intervalo."
+      },
+      "default": "30",
+      "options": [
+        {
+          "value": "15",
+          "label": {
+            "en": "15 seconds",
+            "fr": "15 secondes",
+            "de": "15 Sekunden",
+            "es": "15 segundos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "1 minute",
+            "fr": "1 minute",
+            "de": "1 Minute",
+            "es": "1 minuto"
+          }
+        },
+        {
+          "value": "120",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "presence_section",
+      "type": "section",
+      "label": {
+        "en": "Presence",
+        "fr": "Présence",
+        "de": "Anwesenheit",
+        "es": "Presencia"
+      },
+      "description": {
+        "en": "Add the devices to follow from the Discovery tab: each one becomes a presence sensor, present while the box sees it online (Wi-Fi or cable).",
+        "fr": "Ajoutez les appareils à suivre depuis l'onglet Découverte : chacun devient un capteur de présence, présent tant que la box le voit en ligne (Wi-Fi ou câble).",
+        "de": "Füge die zu verfolgenden Geräte im Tab „Entdecken“ hinzu: Jedes wird ein Anwesenheitssensor, anwesend, solange die Box es online sieht (WLAN oder Kabel).",
+        "es": "Añada los dispositivos que quiera seguir desde la pestaña Descubrir: cada uno se convierte en un sensor de presencia, presente mientras el router lo ve en línea (Wi-Fi o cable)."
+      }
+    },
+    {
+      "key": "away_delay",
+      "type": "number",
+      "label": {
+        "en": "Departure delay (minutes)",
+        "fr": "Délai de départ (minutes)",
+        "de": "Abwesenheitsverzögerung (Minuten)",
+        "es": "Retardo de salida (minutos)"
+      },
+      "description": {
+        "en": "A device no longer seen counts as away only after this delay: a phone asleep leaves the Wi-Fi for a few minutes.",
+        "fr": "Un appareil qui n'est plus vu ne compte comme absent qu'après ce délai : un téléphone en veille quitte le Wi-Fi quelques minutes.",
+        "de": "Ein nicht mehr gesehenes Gerät gilt erst nach dieser Verzögerung als abwesend: Ein schlafendes Handy verlässt das WLAN für ein paar Minuten.",
+        "es": "Un dispositivo que ya no se ve solo cuenta como ausente tras este retardo: un teléfono en reposo deja el Wi-Fi unos minutos."
+      },
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "allow_reboot",
+      "type": "boolean",
+      "label": {
+        "en": "Allow the reboot",
+        "fr": "Autoriser le redémarrage",
+        "de": "Neustart erlauben",
+        "es": "Permitir el reinicio"
+      },
+      "description": {
+        "en": "Off by default: the integration only reads the box. On, a scene or the widget may restart it (the network is cut for a few minutes).",
+        "fr": "Désactivé par défaut : l'intégration ne fait que lire la box. Activé, une scène ou le widget peut la redémarrer (réseau coupé quelques minutes).",
+        "de": "Standardmäßig aus: Die Integration liest die Box nur. Eingeschaltet kann eine Szene oder das Widget sie neu starten (Netz für ein paar Minuten weg).",
+        "es": "Desactivado por defecto: la integración solo lee el router. Activado, una escena o el widget puede reiniciarlo (red cortada unos minutos)."
+      },
+      "default": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the names",
+        "fr": "Langue des noms",
+        "de": "Sprache der Namen",
+        "es": "Idioma de los nombres"
+      },
+      "description": {
+        "en": "Language of the device and feature names, set when a device is added to Gladys.",
+        "fr": "Langue des noms d'appareils et de fonctionnalités, fixés quand un appareil est ajouté à Gladys.",
+        "de": "Sprache der Geräte- und Funktionsnamen, festgelegt, wenn ein Gerät zu Gladys hinzugefügt wird.",
+        "es": "Idioma de los nombres de dispositivos y funciones, fijados cuando se añade un dispositivo a Gladys."
+      },
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "English",
+            "de": "English",
+            "es": "English"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "Français",
+            "fr": "Français",
+            "de": "Français",
+            "es": "Français"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "Deutsch",
+            "fr": "Deutsch",
+            "de": "Deutsch",
+            "es": "Deutsch"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Español",
+            "fr": "Español",
+            "de": "Español",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
-      "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+      "key": "device_arrived",
+      "label": {
+        "en": "A followed device arrived",
+        "fr": "Un appareil suivi est arrivé",
+        "de": "Ein verfolgtes Gerät ist angekommen",
+        "es": "Ha llegado un dispositivo seguido"
       },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
-        }
-      ],
+      "description": {
+        "en": "One of the devices added to Gladys is online on the box again.",
+        "fr": "Un des appareils ajoutés à Gladys est de nouveau en ligne sur la box.",
+        "de": "Eines der zu Gladys hinzugefügten Geräte ist wieder online an der Box.",
+        "es": "Uno de los dispositivos añadidos a Gladys vuelve a estar en línea en el router."
+      },
       "variables": [
         {
-          "key": "target",
+          "key": "device",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "mac",
+          "type": "string",
+          "label": {
+            "en": "MAC address",
+            "fr": "Adresse MAC",
+            "de": "MAC-Adresse",
+            "es": "Dirección MAC"
+          }
+        },
+        {
+          "key": "ip",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_left",
+      "label": {
+        "en": "A followed device left",
+        "fr": "Un appareil suivi est parti",
+        "de": "Ein verfolgtes Gerät ist gegangen",
+        "es": "Se ha ido un dispositivo seguido"
+      },
+      "description": {
+        "en": "One of the devices added to Gladys has not been seen by the box for the departure delay.",
+        "fr": "Un des appareils ajoutés à Gladys n'est plus vu par la box depuis le délai de départ.",
+        "de": "Eines der zu Gladys hinzugefügten Geräte wurde während der Abwesenheitsverzögerung nicht mehr von der Box gesehen.",
+        "es": "Uno de los dispositivos añadidos a Gladys no ha sido visto por el router durante el retardo de salida."
+      },
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "mac",
+          "type": "string",
+          "label": {
+            "en": "MAC address",
+            "fr": "Adresse MAC",
+            "de": "MAC-Adresse",
+            "es": "Dirección MAC"
+          }
+        },
+        {
+          "key": "ip",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        }
+      ]
+    },
+    {
+      "key": "internet_down",
+      "label": {
+        "en": "Internet down",
+        "fr": "Internet coupé",
+        "de": "Internet ausgefallen",
+        "es": "Internet cortado"
+      },
+      "description": {
+        "en": "The WAN link of the box goes down.",
+        "fr": "Le lien WAN de la box tombe.",
+        "de": "Die WAN-Verbindung der Box fällt aus.",
+        "es": "El enlace WAN del router se cae."
+      },
+      "variables": [
+        {
+          "key": "link",
+          "type": "string",
+          "label": {
+            "en": "WAN link",
+            "fr": "Lien WAN",
+            "de": "WAN-Verbindung",
+            "es": "Enlace WAN"
+          }
+        }
+      ]
+    },
+    {
+      "key": "internet_up",
+      "label": {
+        "en": "Internet restored",
+        "fr": "Internet rétabli",
+        "de": "Internet wiederhergestellt",
+        "es": "Internet restablecido"
+      },
+      "description": {
+        "en": "The WAN link of the box is up again, with the length of the outage.",
+        "fr": "Le lien WAN de la box est rétabli, avec la durée de la coupure.",
+        "de": "Die WAN-Verbindung der Box ist wieder da, mit der Dauer des Ausfalls.",
+        "es": "El enlace WAN del router vuelve, con la duración del corte."
+      },
+      "variables": [
+        {
+          "key": "link",
+          "type": "string",
+          "label": {
+            "en": "WAN link",
+            "fr": "Lien WAN",
+            "de": "WAN-Verbindung",
+            "es": "Enlace WAN"
+          }
+        },
+        {
+          "key": "down_minutes",
+          "type": "number",
+          "label": {
+            "en": "Outage length (minutes)",
+            "fr": "Durée de la coupure (minutes)",
+            "de": "Dauer des Ausfalls (Minuten)",
+            "es": "Duración del corte (minutos)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "reboot_box",
+      "label": {
+        "en": "Reboot the Sagemcom box",
+        "fr": "Redémarrer la box Sagemcom",
+        "de": "Sagemcom-Box neu starten",
+        "es": "Reiniciar el router Sagemcom"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
-        }
-      ]
+      "description": {
+        "en": "Restarts the box: the network is cut for a few minutes. Needs \"Allow the reboot\".",
+        "fr": "Redémarre la box : le réseau est coupé quelques minutes. Nécessite « Autoriser le redémarrage ».",
+        "de": "Startet die Box neu: Das Netzwerk ist ein paar Minuten weg. Braucht „Neustart erlauben“.",
+        "es": "Reinicia el router: la red se corta unos minutos. Requiere «Permitir el reinicio»."
+      },
+      "timeout_seconds": 60
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "box",
+      "label": {
+        "en": "Sagemcom box",
+        "fr": "Box Sagemcom",
+        "de": "Sagemcom-Box",
+        "es": "Router Sagemcom"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Internet, rates, devices online, uptime, firmware, reboot button.",
+        "fr": "Internet, débits, appareils en ligne, durée, firmware, bouton de redémarrage.",
+        "de": "Internet, Datenraten, Geräte online, Laufzeit, Firmware, Neustart-Taste.",
+        "es": "Internet, velocidades, dispositivos, tiempo, firmware, botón de reinicio."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 60,
+      "settings": [
+        {
+          "key": "show_rates",
+          "type": "boolean",
+          "label": {
+            "en": "Show the rates",
+            "fr": "Afficher les débits",
+            "de": "Datenraten anzeigen",
+            "es": "Mostrar las velocidades"
+          },
+          "default": true
+        },
+        {
+          "key": "show_devices",
+          "type": "boolean",
+          "label": {
+            "en": "Show the devices online",
+            "fr": "Afficher les appareils en ligne",
+            "de": "Geräte online anzeigen",
+            "es": "Mostrar los dispositivos en línea"
+          },
+          "default": true
+        },
+        {
+          "key": "show_details",
+          "type": "boolean",
+          "label": {
+            "en": "Show uptime and firmware",
+            "fr": "Afficher durée et firmware",
+            "de": "Laufzeit und Firmware anzeigen",
+            "es": "Mostrar tiempo y firmware"
+          },
+          "default": true
+        },
+        {
+          "key": "show_reboot",
+          "type": "boolean",
+          "label": {
+            "en": "Show the Reboot button",
+            "fr": "Afficher le bouton Redémarrer",
+            "de": "Taste Neu starten anzeigen",
+            "es": "Mostrar el botón Reiniciar"
+          },
+          "description": {
+            "en": "Only when the reboot is allowed in the configuration.",
+            "fr": "Seulement si le redémarrage est autorisé dans la configuration.",
+            "de": "Nur wenn der Neustart in der Konfiguration erlaubt ist.",
+            "es": "Solo si el reinicio está permitido en la configuración."
+          },
+          "default": true
+        }
+      ]
+    },
+    {
+      "key": "presence",
+      "label": {
+        "en": "Devices at home",
+        "fr": "Appareils présents",
+        "de": "Geräte zu Hause",
+        "es": "Dispositivos en casa"
+      },
+      "description": {
+        "en": "The devices followed as presence sensors, present first.",
+        "fr": "Les appareils suivis comme capteurs de présence, présents d'abord.",
+        "de": "Die als Anwesenheitssensoren verfolgten Geräte, anwesende zuerst.",
+        "es": "Los dispositivos seguidos como sensores de presencia, presentes primero."
+      },
+      "icon": "users",
+      "settings": [
+        {
+          "key": "show",
+          "type": "select",
+          "label": {
+            "en": "Show",
+            "fr": "Afficher",
+            "de": "Anzeigen",
+            "es": "Mostrar"
+          },
+          "default": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": {
+                "en": "All followed devices",
+                "fr": "Tous les appareils suivis",
+                "de": "Alle verfolgten Geräte",
+                "es": "Todos los dispositivos seguidos"
+              }
+            },
+            {
+              "value": "present",
+              "label": {
+                "en": "Present devices only",
+                "fr": "Appareils présents seulement",
+                "de": "Nur anwesende Geräte",
+                "es": "Solo dispositivos presentes"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

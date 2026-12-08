@@ -16,8 +16,8 @@ its only runtime dependency. It started from the official JavaScript template.
 ```bash
 npm install
 npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+node --test test/hub.test.js              # one file
+node --test --test-name-pattern "reboot"  # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -31,15 +31,24 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only (src/app.js does the registration)
+src/app.js                        registers every handler on GladysIntegration or the fake Gladys
+src/hub.js                        the hub: session, reading timer, states, scene events, reboot, report
+src/sagemcom/jsonreq.js           JSON-req protocol: auth key (MD5/SHA-512), logIn, getValue, reboot, logOut
+src/sagemcom/client.js            client of the hub: auto hash detection, identity, one reading per cycle
+src/sagemcom/model.js             TR-181 parsers: DeviceInfo, Hosts, PPP/IP interfaces (WAN, counters)
+src/sagemcom/http.js              the network seam (node:http / node:https POST)
+src/sagemcom/errors.js            error kinds (unreachable, not_sagemcom, auth, locked, sessions...)
+src/devices.js                    Gladys devices: the box, one presence sensor per network device
+src/presence.js                   presence tracker with the departure delay
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/texts.js                      four-language texts, ActionFailure
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+gladys-assistant-integration.json manifest: name, config_schema, actions, triggers, widgets...
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/helpers/fakeSagemcom.js      in-memory F@st (JSON-req, MD5/SHA-512, locks, sessions)
+test/fixtures/sagemcom/           TR-181 trees and real replies (python-sagemcom-api, sagemcom_fast_exporter)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
@@ -259,3 +268,29 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Sagemcom F@st (propre à cette intégration)
+
+- **API** : JSON-req de l'interface web (`POST /cgi/json-req`, champ de formulaire `req`), d'après
+  python-sagemcom-api (MIT) et sagemcom_fast_exporter (MIT). Clé d'authentification de chaque requête :
+  `H(H(user:serverNonce:H(password)):requestId:cnonce:JSON:/cgi/json-req)`, H = MD5 ou SHA-512 en hex ;
+  `logIn` avec session 0 et nonce serveur vide, qui rend `id` et `nonce`. Les firmwares REST seul
+  (`/api/v1`) ne sont pas pris en charge (404 ou HTML → `not_sagemcom`).
+- **Valeurs** : `getValue` d'un nœud objet rend `{ <dernier segment>: {...} }` (déballé par `unwrap`),
+  d'une liste ou d'une feuille, la valeur nue. Compteurs 64 bits **en chaînes** (`"300768716543"`).
+  Chemin inconnu : `XMO_UNKNOWN_PATH_ERR` ou `XMO_INVALID_PATH_ERR` selon le firmware, par action.
+- **WAN** : PPP activé (`PPP_DATA`, celui qui a `DefaultRoute`) en priorité, en ligne si `Status` UP
+  **et** `ConnectionStatus` CONNECTED ; sinon l'interface IP de données (`IP_DATA`) avec une IPv4. Les
+  compteurs d'un lien PPPoE viennent de l'interface IP au-dessus (`LowerLayers`). La forme de
+  `Device/IP/Interfaces` est déduite du TR-181, pas d'une capture réelle : à vérifier au premier retour.
+- **Verrouillage** : trop d'échecs de connexion → `XMO_LOGIN_RETRY_ERR`. Le mode « auto » coûte un
+  échec au démarrage sur une box SHA-512 (MD5 d'abord, comme python-sagemcom-api), puis le hub
+  garde la méthode trouvée tant que les identifiants ne changent pas. Après un mot de
+  passe refusé au login, le hub attend **une heure** (10 min pour verrou ou sessions pleines) ;
+  enregistrer la configuration ou « Tester la connexion » réessaie tout de suite. Un refus d'une requête
+  dans une session ouverte provoque une reconnexion immédiate, une fois.
+- **Présence après coupure** : au retour de la box (panne, redémarrage, uptime qui recule), le délai
+  de départ repart de zéro (`presence.resume()`) : la table des hôtes se remplit en quelques minutes.
+- **Sessions** : la box n'en a que quelques-unes (`XMO_MAX_SESSION_COUNT_ERR`) : une seule session,
+  `logOut` à l'arrêt ; `XMO_INVALID_SESSION_ERR` → nouvelle connexion, une fois.
+- **Reboot** : jamais renvoyé (une coupure pendant l'envoi vaut succès si la session existait).

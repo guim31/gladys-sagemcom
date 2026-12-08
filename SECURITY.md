@@ -30,6 +30,15 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores nothing under `/data`: the configuration (address of
+the box, user name, password) is kept by Gladys and sent to the container at
+start. The password never leaves the container in clear: the box receives
+salted MD5 or SHA-512 hashes only, over HTTP on the local network (or HTTPS
+with the self-signed certificate of the box, not checked). The integration
+talks to the box only, never to the Internet, and never writes the password,
+its hash, the auth keys nor the session nonces to the logs.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+the firmware of the box, and the third-party services and devices the
+integration talks to.
