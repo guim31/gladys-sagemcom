@@ -66,6 +66,9 @@ export const HUB_TIMINGS = {
 };
 
 const MAX_STATES_PER_REQUEST = 100;
+
+// Socket errors of a request already sent: the box cut it while restarting.
+const HANG_UP_CODES = new Set(['ECONNRESET', 'EPIPE', 'ECONNABORTED', 'ETIMEDOUT']);
 const MAX_DISCOVERED_CLIENTS = 250;
 
 const sessionSignature = (config) =>
@@ -102,6 +105,9 @@ export class SagemcomHub {
     this.client = null;
     this.signature = null;
     this.box = null;
+    /** The hash method that worked for the current credentials. */
+    this.method = null;
+    this.resumePending = false;
     this.resetReading();
     /** Last value published per feature external id: { key, at }. */
     this.published = new Map();
@@ -185,7 +191,11 @@ export class SagemcomHub {
       }
       this.resetReading();
       this.warned.clear();
+      // The hash method found by "auto" belongs to these credentials.
+      this.method = null;
     }
+    // Saving the configuration tries at once, even after a refused password.
+    this.retryAfter = 0;
     this.presence.awayDelayMs = config.awayDelayMs;
     // The names may have changed.
     this.discoveryKey = null;
@@ -278,11 +288,13 @@ export class SagemcomHub {
       secure: this.config.secure,
       username: this.config.username,
       password: this.config.password,
-      encryption: this.config.encryption,
+      // The method "auto" found once is kept: each wrong try is a failed login.
+      encryption: this.method ?? this.config.encryption,
       request: this.seams.request,
       timeoutMs: this.seams.timeoutMs,
     });
     this.client = client;
+    this.method = client.method;
     try {
       await this.readIdentity();
     } catch (err) {
@@ -356,6 +368,19 @@ export class SagemcomHub {
         `${this.label()}: connected (firmware ${this.box.firmware ?? '?'}, ${this.client.method})`,
       );
     }
+    // Back after an outage or a restart of the box: its host table is filling
+    // up again, so the departure delay counts from now, not from before.
+    const previousUptime = this.snapshot.uptimeSeconds;
+    const resumed =
+      Boolean(this.snapshot.error) ||
+      this.resumePending ||
+      (previousUptime !== null &&
+        reading.uptimeSeconds !== null &&
+        reading.uptimeSeconds < previousUptime);
+    if (resumed) {
+      this.presence.resume();
+    }
+    this.resumePending = false;
     this.snapshot.error = null;
     this.snapshot.reachable = true;
     this.retryAfter = 0;
@@ -586,7 +611,11 @@ export class SagemcomHub {
     const parsed = parseDeviceId(this.gladys, device.external_id);
     if (parsed?.type === DEVICE_TYPES.CLIENT && this.snapshot.reachable) {
       // Follow it at once, from the last reading (no event: it is its first state).
-      this.presence.update(this.followedClients(), this.seen);
+      const mac = normalizeMac(paramOf(device, 'MAC_ADDRESS')) ?? normalizeMac(parsed.id);
+      // Only the new device: the others change, with their events, at the next reading.
+      if (mac) {
+        this.presence.update([mac], this.seen);
+      }
     }
     await this.publishStates();
     this.refreshWidgets();
@@ -744,8 +773,10 @@ export class SagemcomHub {
       }
       await this.client.reboot({ timeoutMs: this.timings.commandTimeoutMs });
     } catch (err) {
-      // The box may hang up before answering: it is restarting.
-      if (!(err instanceof SagemcomError && err.kind === ERROR_KINDS.UNREACHABLE && this.client)) {
+      // The box may hang up before answering: it is restarting. A refused or
+      // unrouted connection means the order never left.
+      const cut = err instanceof SagemcomError && HANG_UP_CODES.has(err.code) && this.client;
+      if (!cut) {
         logger.warn(`Reboot failed: ${err.message}`);
         throw new ActionFailure(
           errorMessage(err instanceof SagemcomError ? err.kind : ERROR_KINDS.PROTOCOL),
@@ -753,9 +784,11 @@ export class SagemcomHub {
       }
     }
     logger.info(`${this.label()}: reboot requested`);
-    // The session dies with the reboot; a new one at the next reading.
+    // The session dies with the reboot; a new one at the next reading, and
+    // the presences wait for the host table to fill up again.
     this.client = null;
     this.counters = null;
+    this.resumePending = true;
     return { rebooting: true };
   }
 

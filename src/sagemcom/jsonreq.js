@@ -212,7 +212,12 @@ export class JsonReqSession {
       { priority: true },
     );
     const parameters = reply.actions?.[0]?.callbacks?.[0]?.parameters ?? {};
-    if (parameters.id === undefined || parameters.id === null || !parameters.nonce) {
+    if (
+      parameters.id === undefined ||
+      parameters.id === null ||
+      parameters.nonce === undefined ||
+      parameters.nonce === null
+    ) {
       throw new SagemcomError(ERROR_KINDS.AUTH, 'login refused (no session)');
     }
     this.sessionId = Number(parameters.id);

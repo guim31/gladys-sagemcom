@@ -261,3 +261,88 @@ test('the integration logs out of the box when it stops', async () => {
   await w.app.stop();
   assert.equal(w.box.sessions.size, 0);
 });
+
+test('reboot: a refused connection is a failure, never a reboot shown in green', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_reboot: true }) });
+  w.box.goOffline(); // the session is still open in the hub
+  const ack = await w.fake.sceneAction('reboot_box', {});
+  assert.equal(ack.success, false);
+  assert.equal(w.box.reboots, 0);
+});
+
+test('reboot: a session the box forgot is opened again, the reboot sent once', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_reboot: true }) });
+  w.box.expireSessions();
+  const ack = await w.fake.sceneAction('reboot_box', {});
+  assert.equal(ack.success, true, JSON.stringify(ack.error));
+  assert.equal(w.box.reboots, 1);
+});
+
+test('after a restart of the box, a filling host table sends nobody away', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_reboot: true, away_delay: 5 }) });
+  await createAll(w);
+  await w.fake.sceneAction('reboot_box', {});
+  w.box.goOffline();
+  await later(w, 3);
+  await later(w, 3);
+  w.box.goOnline();
+  w.box.setUptime(60);
+  const hosts = w.box.tree.Device.Hosts.Hosts;
+  const active = hosts.map((host) => host.Active);
+  for (const host of hosts) {
+    host.Active = false;
+  }
+  await later(w, 1);
+  hosts.forEach((host, index) => {
+    host.Active = active[index];
+  });
+  await later(w, 1);
+  assert.equal(events(w, 'device_left').length, 0);
+  assert.equal(events(w, 'device_arrived').length, 0);
+  assert.equal(presenceOf(w, CAMILLE), 1);
+});
+
+test('a request refused inside an open session logs in again at once', async (t) => {
+  const w = await world(t);
+  await createAll(w);
+  for (const session of w.box.sessions.values()) {
+    session.nonce = 'changed';
+  }
+  await later(w, 1);
+  assert.deepEqual(w.fake.connectionStatus, { connected: true });
+  assert.equal(w.hub.retryAfter, 0);
+});
+
+test('auto keeps the hash method it found: one failed login, not one per outage', async (t) => {
+  const w = await world(t); // a SHA-512 box: MD5 is refused once
+  assert.equal(w.box.logins.failed, 1);
+  for (let i = 0; i < 4; i += 1) {
+    w.box.goOffline();
+    await later(w, 1);
+    w.box.goOnline();
+    await later(w, 1);
+  }
+  await w.fake.action('test_connection', {});
+  assert.equal(w.box.logins.failed, 1);
+});
+
+test('adding a device does not swallow the departure of another', async (t) => {
+  const w = await world(t, { config: baseConfig({ away_delay: 2 }) });
+  await createAll(w, (device) => !device.external_id.endsWith('00:00:5e:00:53:21'));
+  w.box.setActive(CAMILLE, false);
+  await later(w, 1);
+  w.clock.advance(5 * 60_000);
+  const nas = w.fake.discoveredDevices.find((d) => d.external_id.endsWith(NAS));
+  await w.fake.deviceCreated(nas);
+  await w.hub.pollAll();
+  assert.equal(events(w, 'device_left').length, 1);
+  assert.equal(events(w, 'device_left')[0].data.mac, CAMILLE);
+});
+
+test('saving the same configuration after a refused password tries at once', async (t) => {
+  const config = baseConfig({ password: 'wrong', encryption: 'sha512' });
+  const w = await world(t, { config });
+  assert.equal(w.box.logins.failed, 1);
+  await w.fake.configUpdated(config);
+  assert.equal(w.box.logins.failed, 2);
+});

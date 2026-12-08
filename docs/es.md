@@ -51,7 +51,7 @@ funciona, el reinicio se rechaza.
   autofirmado).
 - **Nombre de usuario** y **Contraseña**: los de la interfaz web.
 - **Hash de la contraseña**: **Automático** prueba MD5 y luego SHA-512, y conserva el que funciona. Un
-  router en SHA-512 registra entonces un inicio de sesión fallido en cada arranque de la integración:
+  router en SHA-512 registra entonces un inicio de sesión fallido al arrancar la integración:
   elija **SHA-512** (o **MD5**) a mano para evitarlo. «Probar la conexión» indica cuál se usa.
 - **Intervalo de actualización**: de 15 segundos a 2 minutos (30 segundos por defecto). Una petición
   por lectura.
@@ -95,7 +95,7 @@ cambian.
 
 - **Router Sagemcom**: velocidades de descarga y de subida, dispositivos en línea, estado de
   Internet, tiempo de funcionamiento y firmware, y un botón **Reiniciar** con confirmación cuando el
-  reinicio está permitido. Ajustes: mostrar las velocidades, mostrar el botón Reiniciar.
+  reinicio está permitido. Ajustes: mostrar las velocidades, mostrar los dispositivos en línea, mostrar tiempo y firmware, mostrar el botón Reiniciar.
 - **Dispositivos en casa**: los dispositivos seguidos con el nombre que les dio en Gladys, presentes
   primero, y desde cuándo se fue un ausente. Ajuste: todos los dispositivos seguidos, o solo
   dispositivos presentes.

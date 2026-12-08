@@ -48,7 +48,7 @@ en lecture seule : la lecture fonctionne, le redémarrage est refusé.
   Commencez par `https://` si la box ne répond qu'en HTTPS (son certificat auto-signé est accepté).
 - **Nom d'utilisateur** et **Mot de passe** : ceux de l'interface web.
 - **Hachage du mot de passe** : **Automatique** essaie MD5, puis SHA-512, et garde celui qui marche.
-  Une box en SHA-512 note alors une connexion échouée à chaque démarrage de l'intégration : choisissez
+  Une box en SHA-512 note alors une connexion échouée au démarrage de l'intégration : choisissez
   **SHA-512** (ou **MD5**) à la main pour l'éviter. « Tester la connexion » indique celui utilisé.
 - **Intervalle de rafraîchissement** : de 15 secondes à 2 minutes (30 secondes par défaut). Une
   requête par lecture.
@@ -91,7 +91,7 @@ changent pas.
 
 - **Box Sagemcom** : débits descendant et montant, appareils en ligne, état d'Internet, temps de
   fonctionnement et firmware, et un bouton **Redémarrer** avec confirmation quand le redémarrage est
-  autorisé. Réglages : afficher les débits, afficher le bouton Redémarrer.
+  autorisé. Réglages : afficher les débits, afficher les appareils en ligne, afficher durée et firmware, afficher le bouton Redémarrer.
 - **Appareils présents** : les appareils suivis avec le nom que vous leur avez donné dans Gladys,
   présents d'abord, et depuis quand un absent est parti. Réglage : tous les appareils suivis, ou
   appareils présents seulement.

@@ -177,7 +177,12 @@ test('number fields have integer bounds and defaults (the form has no step)', ()
 
 test('every optional block of a widget has a setting to hide it', () => {
   const box = manifest.widgets.find((widget) => widget.key === WIDGET_KEYS.BOX);
-  assert.deepEqual(keysOf(box.settings), ['show_rates', 'show_reboot']);
+  assert.deepEqual(keysOf(box.settings), [
+    'show_rates',
+    'show_devices',
+    'show_details',
+    'show_reboot',
+  ]);
   for (const setting of box.settings) {
     assert.equal(setting.type, 'boolean');
     assert.equal(setting.default, true);

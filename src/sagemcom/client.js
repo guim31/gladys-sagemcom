@@ -80,7 +80,12 @@ export class SagemcomClient {
         return;
       } catch (err) {
         lastError = err;
-        if (!(err instanceof SagemcomError) || err.kind !== ERROR_KINDS.AUTH) {
+        // A box may stay silent on a login hashed the wrong way (as
+        // python-sagemcom-api notes): in auto mode, a timeout tries the next.
+        const wrongMethod =
+          err instanceof SagemcomError &&
+          (err.kind === ERROR_KINDS.AUTH || (this.methods.length > 1 && err.code === 'ETIMEDOUT'));
+        if (!wrongMethod) {
           throw err;
         }
       }
@@ -96,10 +101,13 @@ export class SagemcomClient {
     try {
       return await fn(this.session);
     } catch (err) {
-      if (this.session.loggedIn) {
+      // The box forgot the session (it reset it), or refused one request of a
+      // session it had accepted: log in again, once. A refused login itself
+      // is never retried here.
+      const refused = err instanceof SagemcomError && err.kind === ERROR_KINDS.AUTH;
+      if (this.session.loggedIn && !refused) {
         throw err;
       }
-      // The box forgot the session (it reset it): log in again, once.
       await this.open();
       return fn(this.session);
     }
@@ -131,11 +139,20 @@ export class SagemcomClient {
   }
 
   async reboot({ timeoutMs } = {}) {
-    // Never sent twice: a second reboot would cut the network again.
     if (!this.session?.loggedIn) {
       await this.open();
     }
-    await this.session.reboot({ timeoutMs });
+    try {
+      await this.session.reboot({ timeoutMs });
+    } catch (err) {
+      // Sent again only when the box said the session was unknown: it did
+      // not run it. Never after a cut, which may be the reboot itself.
+      if (this.session.loggedIn) {
+        throw err;
+      }
+      await this.open();
+      await this.session.reboot({ timeoutMs });
+    }
   }
 
   async close() {

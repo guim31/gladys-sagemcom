@@ -284,9 +284,13 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
   compteurs d'un lien PPPoE viennent de l'interface IP au-dessus (`LowerLayers`). La forme de
   `Device/IP/Interfaces` est déduite du TR-181, pas d'une capture réelle : à vérifier au premier retour.
 - **Verrouillage** : trop d'échecs de connexion → `XMO_LOGIN_RETRY_ERR`. Le mode « auto » coûte un
-  échec par démarrage sur une box SHA-512 (MD5 d'abord, comme python-sagemcom-api). Après un mot de
-  passe refusé, le hub attend **une heure** (10 min pour verrou ou sessions pleines) ; une nouvelle
-  configuration ou « Tester la connexion » réessaie tout de suite.
+  échec au démarrage sur une box SHA-512 (MD5 d'abord, comme python-sagemcom-api), puis le hub
+  garde la méthode trouvée tant que les identifiants ne changent pas. Après un mot de
+  passe refusé au login, le hub attend **une heure** (10 min pour verrou ou sessions pleines) ;
+  enregistrer la configuration ou « Tester la connexion » réessaie tout de suite. Un refus d'une requête
+  dans une session ouverte provoque une reconnexion immédiate, une fois.
+- **Présence après coupure** : au retour de la box (panne, redémarrage, uptime qui recule), le délai
+  de départ repart de zéro (`presence.resume()`) : la table des hôtes se remplit en quelques minutes.
 - **Sessions** : la box n'en a que quelques-unes (`XMO_MAX_SESSION_COUNT_ERR`) : une seule session,
   `logOut` à l'arrêt ; `XMO_INVALID_SESSION_ERR` → nouvelle connexion, une fois.
 - **Reboot** : jamais renvoyé (une coupure pendant l'envoi vaut succès si la session existait).

@@ -47,7 +47,7 @@ refused.
   with `https://` if the box only answers in HTTPS (its self-signed certificate is accepted).
 - **User name** and **Password**: those of the web interface.
 - **Password hashing**: **Automatic** tries MD5, then SHA-512, and keeps the one that works. A box
-  with SHA-512 then logs one failed login at each start of the integration: choose **SHA-512** (or
+  with SHA-512 then logs one failed login when the integration starts: choose **SHA-512** (or
   **MD5**) by hand to avoid it. "Test the connection" tells which one is used.
 - **Refresh interval**: 15 seconds to 2 minutes (30 seconds by default). One request per reading.
 - **Departure delay (minutes)**: a device no longer seen counts as away only after this delay (5
@@ -88,7 +88,7 @@ keep a delay of a few minutes. When the box cannot be read, the presences do not
 
 - **Sagemcom box**: download and upload rates, devices online, the state of Internet, the uptime and
   the firmware, and a **Reboot** button with confirmation when the reboot is allowed. Settings: show
-  the rates, show the Reboot button.
+  the rates, show the devices online, show uptime and firmware, show the Reboot button.
 - **Devices at home**: the followed devices with the name you gave them in Gladys, present first,
   and since when an away device left. Setting: all followed devices, or present devices only.
 

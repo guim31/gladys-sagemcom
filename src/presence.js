@@ -64,6 +64,21 @@ export class PresenceTracker {
     return changes;
   }
 
+  /**
+   * The box is back after an outage or a restart: its host table fills up
+   * again over a few minutes, so the departure delay of a device not known
+   * as away counts from now.
+   */
+  resume() {
+    const now = this.now();
+    for (const record of this.records.values()) {
+      if (record.present !== 0) {
+        record.lastSeen = Math.max(record.lastSeen ?? now, now);
+      }
+    }
+    this.startedAt = Math.max(this.startedAt, now);
+  }
+
   /** 1, 0, or null while unknown (not seen since the start, delay not over). */
   presence(mac) {
     return this.records.get(mac)?.present ?? null;

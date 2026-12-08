@@ -31,10 +31,12 @@ export class SagemcomError extends Error {
    * @param {string} kind one of ERROR_KINDS
    * @param {string} message safe to log: never a password, a hash nor a nonce
    */
-  constructor(kind, message) {
+  constructor(kind, message, code = null) {
     super(message);
     this.name = 'SagemcomError';
     this.kind = kind;
+    // The socket code (ECONNRESET…), when the network failed.
+    this.code = code;
   }
 }
 
@@ -73,14 +75,19 @@ export function networkError(err, where) {
   }
   const code = err?.code ?? '';
   if (UNREACHABLE_CODES.has(code)) {
-    return new SagemcomError(ERROR_KINDS.UNREACHABLE, `${where}: no answer (${code})`);
+    return new SagemcomError(ERROR_KINDS.UNREACHABLE, `${where}: no answer (${code})`, code);
   }
   if (/^HPE_/.test(code) || /^ERR_SSL|^EPROTO$/.test(code)) {
     // Not HTTP at all on this port, or HTTP spoken to an HTTPS port.
-    return new SagemcomError(ERROR_KINDS.NOT_SAGEMCOM, `${where}: not an HTTP answer (${code})`);
+    return new SagemcomError(
+      ERROR_KINDS.NOT_SAGEMCOM,
+      `${where}: not an HTTP answer (${code})`,
+      code,
+    );
   }
   return new SagemcomError(
     ERROR_KINDS.UNREACHABLE,
     `${where}: ${code || err?.message || 'connection failed'}`,
+    code || null,
   );
 }

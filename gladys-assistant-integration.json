@@ -5,7 +5,7 @@
   "description": {
     "en": "Sagemcom F@st boxes: presence of your devices, Internet, rates, model and firmware, reboot.",
     "fr": "Box Sagemcom F@st : présence des appareils, Internet, débits, modèle et firmware, redémarrage.",
-    "de": "Sagemcom-F@st-Boxen: Anwesenheit deiner Geräte, Internet, Raten, Modell und Firmware, Neustart.",
+    "de": "Sagemcom-F@st-Boxen: Anwesenheit deiner Geräte, Internet, Datenraten, Modell und Firmware, Neustart.",
     "es": "Routers Sagemcom F@st: presencia, Internet, velocidades, modelo y firmware, reinicio."
   },
   "version": "1.0.0",
@@ -158,7 +158,7 @@
       "description": {
         "en": "How often the box is read (one request). The rates are averages over this interval.",
         "fr": "Fréquence de lecture de la box (une requête). Les débits sont des moyennes sur cet intervalle.",
-        "de": "Wie oft die Box abgefragt wird (eine Anfrage). Die Raten sind Mittelwerte über dieses Intervall.",
+        "de": "Wie oft die Box abgefragt wird (eine Anfrage). Die Datenraten sind Mittelwerte über dieses Intervall.",
         "es": "Frecuencia de lectura del router (una petición). Las velocidades son promedios sobre este intervalo."
       },
       "default": "30",
@@ -263,10 +263,10 @@
         "es": "Idioma de los nombres"
       },
       "description": {
-        "en": "Language of the device and feature names, set when a device is added to Gladys, and of the messages of the scenes.",
-        "fr": "Langue des noms d'appareils et de fonctionnalités, fixés quand un appareil est ajouté à Gladys, et des messages des scènes.",
-        "de": "Sprache der Geräte- und Funktionsnamen, festgelegt, wenn ein Gerät zu Gladys hinzugefügt wird, und der Meldungen der Szenen.",
-        "es": "Idioma de los nombres de dispositivos y funciones, fijados cuando se añade un dispositivo a Gladys, y de los mensajes de las escenas."
+        "en": "Language of the device and feature names, set when a device is added to Gladys.",
+        "fr": "Langue des noms d'appareils et de fonctionnalités, fixés quand un appareil est ajouté à Gladys.",
+        "de": "Sprache der Geräte- und Funktionsnamen, festgelegt, wenn ein Gerät zu Gladys hinzugefügt wird.",
+        "es": "Idioma de los nombres de dispositivos y funciones, fijados cuando se añade un dispositivo a Gladys."
       },
       "default": "fr",
       "options": [
@@ -331,10 +331,10 @@
         "es": "Ha llegado un dispositivo seguido"
       },
       "description": {
-        "en": "One of the devices added to Gladys is online on the box again (after the departure delay, any device).",
-        "fr": "Un des appareils ajoutés à Gladys est de nouveau en ligne sur la box (après le délai de départ, n'importe lequel).",
-        "de": "Eines der zu Gladys hinzugefügten Geräte ist wieder online an der Box (nach der Abwesenheitsverzögerung, beliebiges Gerät).",
-        "es": "Uno de los dispositivos añadidos a Gladys vuelve a estar en línea en el router (tras el retardo de salida, cualquiera)."
+        "en": "One of the devices added to Gladys is online on the box again.",
+        "fr": "Un des appareils ajoutés à Gladys est de nouveau en ligne sur la box.",
+        "de": "Eines der zu Gladys hinzugefügten Geräte ist wieder online an der Box.",
+        "es": "Uno de los dispositivos añadidos a Gladys vuelve a estar en línea en el router."
       },
       "variables": [
         {
@@ -516,7 +516,7 @@
         "de": "Startet die Box neu: Das Netzwerk ist ein paar Minuten weg. Braucht „Neustart erlauben“.",
         "es": "Reinicia el router: la red se corta unos minutos. Requiere «Permitir el reinicio»."
       },
-      "timeout_seconds": 30
+      "timeout_seconds": 60
     }
   ],
   "widgets": [
@@ -531,11 +531,11 @@
       "description": {
         "en": "Internet, rates, devices online, uptime, firmware, reboot button.",
         "fr": "Internet, débits, appareils en ligne, durée, firmware, bouton de redémarrage.",
-        "de": "Internet, Raten, Geräte online, Laufzeit, Firmware, Neustart-Taste.",
+        "de": "Internet, Datenraten, Geräte online, Laufzeit, Firmware, Neustart-Taste.",
         "es": "Internet, velocidades, dispositivos, tiempo, firmware, botón de reinicio."
       },
       "icon": "activity",
-      "action_timeout_seconds": 30,
+      "action_timeout_seconds": 60,
       "settings": [
         {
           "key": "show_rates",
@@ -543,8 +543,30 @@
           "label": {
             "en": "Show the rates",
             "fr": "Afficher les débits",
-            "de": "Raten anzeigen",
+            "de": "Datenraten anzeigen",
             "es": "Mostrar las velocidades"
+          },
+          "default": true
+        },
+        {
+          "key": "show_devices",
+          "type": "boolean",
+          "label": {
+            "en": "Show the devices online",
+            "fr": "Afficher les appareils en ligne",
+            "de": "Geräte online anzeigen",
+            "es": "Mostrar los dispositivos en línea"
+          },
+          "default": true
+        },
+        {
+          "key": "show_details",
+          "type": "boolean",
+          "label": {
+            "en": "Show uptime and firmware",
+            "fr": "Afficher durée et firmware",
+            "de": "Laufzeit und Firmware anzeigen",
+            "es": "Mostrar tiempo y firmware"
           },
           "default": true
         },

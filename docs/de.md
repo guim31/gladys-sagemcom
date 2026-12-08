@@ -1,7 +1,7 @@
 # Sagemcom F@st
 
 Verfolge deine **Sagemcom-F@st**-Box in Gladys Assistant: wer zu Hause ist, den Zustand deiner
-Internetverbindung und ihre Raten, Modell und Firmware der Box und einen Neustart, wenn du ihn
+Internetverbindung und ihre Datenraten, Modell und Firmware der Box und einen Neustart, wenn du ihn
 erlaubst. Alles bleibt in deinem lokalen Netz: Die Integration spricht mit der Box über JSON-req, die
 API ihrer Weboberfläche, ohne Cloud.
 
@@ -49,7 +49,7 @@ Lesen klappt, der Neustart wird abgelehnt.
   akzeptiert).
 - **Benutzername** und **Passwort**: die der Weboberfläche.
 - **Passwort-Hash**: **Automatisch** versucht MD5, dann SHA-512, und behält den, der klappt. Eine Box
-  mit SHA-512 meldet dann bei jedem Start der Integration eine fehlgeschlagene Anmeldung: Wähle
+  mit SHA-512 meldet dann beim Start der Integration eine fehlgeschlagene Anmeldung: Wähle
   **SHA-512** (oder **MD5**) von Hand, um das zu vermeiden. „Verbindung testen“ zeigt, welcher genutzt
   wird.
 - **Aktualisierungsintervall**: 15 Sekunden bis 2 Minuten (standardmäßig 30 Sekunden). Eine Anfrage
@@ -79,7 +79,7 @@ Nach ihrem Modell benannt („Sagemcom F@st 5670“), mit den Funktionen, die di
 | Upload-Rate        | Mbit/s gesendet über das WAN, Mittelwert über das Intervall           |
 | Verbundene Geräte  | Geräte online an der Box (WLAN und Kabel)                             |
 
-Die Raten brauchen die Byte-Zähler des WAN, die manche Firmwares nicht bereitstellen: Die beiden
+Die Datenraten brauchen die Byte-Zähler des WAN, die manche Firmwares nicht bereitstellen: Die beiden
 Funktionen erscheinen dann nicht. Die erste Rate kommt mit der zweiten Abfrage.
 
 ### Netzwerkgeräte (Anwesenheit)
@@ -93,7 +93,7 @@ lesbar ist, ändern sich die Anwesenheiten nicht.
 
 - **Sagemcom-Box**: Download- und Upload-Rate, Geräte online, Zustand des Internets, Betriebszeit und
   Firmware, und eine Taste **Neu starten** mit Bestätigung, wenn der Neustart erlaubt ist.
-  Einstellungen: Raten anzeigen, Taste Neu starten anzeigen.
+  Einstellungen: Datenraten anzeigen, Geräte online anzeigen, Laufzeit und Firmware anzeigen, Taste Neu starten anzeigen.
 - **Geräte zu Hause**: die verfolgten Geräte mit dem Namen, den du ihnen in Gladys gegeben hast,
   anwesende zuerst, und seit wann ein abwesendes Gerät weg ist. Einstellung: alle verfolgten Geräte
   oder nur anwesende Geräte.
@@ -118,7 +118,7 @@ Bei der ersten Abfrage nach einem Start wird kein Ereignis ausgelöst, nur bei e
 ## Konfigurationsaktionen
 
 - **Verbindung testen**: meldet sich neu an und liest die Box, dann zeigt es Modell, Firmware,
-  genutzten Hash, WAN-Verbindung, ob die Raten verfügbar sind und die Anzahl der Geräte. Ein Fehler
+  genutzten Hash, WAN-Verbindung, ob die Datenraten verfügbar sind und die Anzahl der Geräte. Ein Fehler
   erscheint in Rot mit seinem Grund.
 
 ## Szenenbeispiele
@@ -162,7 +162,7 @@ Hash.
 - Reine REST-Firmwares (`/api/v1`) werden nicht unterstützt.
 - Die Anwesenheit folgt der Host-Tabelle der Box: Ein Gerät hinter einem Repeater einer anderen Marke
   kann als der Repeater gesehen werden.
-- Die Raten sind Mittelwerte über das Aktualisierungsintervall, keine Spitzen.
+- Die Datenraten sind Mittelwerte über das Aktualisierungsintervall, keine Spitzen.
 - Sonst wird in der Box nichts geändert: kein WLAN, keine Portweiterleitung, keine Kindersicherung.
 
 ## Rückmeldungen

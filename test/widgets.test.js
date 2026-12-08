@@ -147,3 +147,15 @@ test('short durations in four languages', () => {
   assert.equal(shortDuration(2 * 86400 + 3600, 'fr'), '2 j 1 h');
   assert.equal(shortDuration(86400, 'de'), '1 T');
 });
+
+test('box: the devices and the details can be hidden', async (t) => {
+  const w = await world(t);
+  const result = await content(w, 'box', {
+    settings: { show_rates: false, show_devices: false, show_details: false },
+  });
+  assert.deepEqual(types(result), ['status']);
+  assert.deepEqual(
+    result.components[0].items.map((item) => item.label),
+    ['Internet'],
+  );
+});

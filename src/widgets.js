@@ -3,8 +3,8 @@
 //
 //   - `box`: the state of Internet, the rates of the WAN when the box exposes
 //     them, the devices online, the uptime and the firmware; a Reboot button
-//     with confirmation when the reboot is allowed. The rates and the button
-//     each have a setting to hide them;
+//     with confirmation when the reboot is allowed. Every block but the
+//     state of Internet has a setting to hide it;
 //   - `presence`: the devices followed as presence sensors, present first,
 //     with the names given in Gladys.
 //
@@ -187,7 +187,7 @@ async function getBox(hub, { settings = {}, language = 'en' }) {
       },
     );
   }
-  if (hosts) {
+  if (hosts && shown(settings.show_devices)) {
     components.push({
       type: 'value',
       value: hosts.online,
@@ -205,7 +205,8 @@ async function getBox(hub, { settings = {}, language = 'en' }) {
       color: wan.up ? WIDGET_COLORS.SUCCESS : WIDGET_COLORS.DANGER,
     });
   }
-  if (uptimeSeconds !== null) {
+  const details = shown(settings.show_details);
+  if (uptimeSeconds !== null && details) {
     items.push({
       label: t(TEXT.uptime, language),
       icon: 'clock',
@@ -213,7 +214,7 @@ async function getBox(hub, { settings = {}, language = 'en' }) {
       color: WIDGET_COLORS.NEUTRAL,
     });
   }
-  if (hub.box.firmware) {
+  if (hub.box.firmware && details) {
     items.push({
       label: t(TEXT.firmware, language),
       icon: 'package',
