@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
 ### Added
 
 - First version of the Sagemcom F@st integration, on the local JSON-req API of
@@ -25,3 +27,6 @@ the notes of the version's GitHub Release.
 - Widgets: the box, and the devices at home.
 - "Test the connection" action, documentation in English, French, German and
   Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-sagemcom/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-sagemcom/releases/tag/v1.0.0
