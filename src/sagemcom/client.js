@@ -108,6 +108,8 @@ export class SagemcomClient {
       if (this.session.loggedIn && !refused) {
         throw err;
       }
+      // Free the slot of the refused session: the box only has a few.
+      await this.session.logout().catch(() => {});
       await this.open();
       return fn(this.session);
     }

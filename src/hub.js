@@ -775,7 +775,11 @@ export class SagemcomHub {
     } catch (err) {
       // The box may hang up before answering: it is restarting. A refused or
       // unrouted connection means the order never left.
-      const cut = err instanceof SagemcomError && HANG_UP_CODES.has(err.code) && this.client;
+      const cut =
+        err instanceof SagemcomError &&
+        err.phase === 'reboot' &&
+        HANG_UP_CODES.has(err.code) &&
+        this.client;
       if (!cut) {
         logger.warn(`Reboot failed: ${err.message}`);
         throw new ActionFailure(

@@ -253,9 +253,16 @@ export class JsonReqSession {
 
   /** Restart the box (the `reboot` method of the web interface). */
   async reboot({ timeoutMs } = {}) {
-    await this.send([{ id: 0, method: 'reboot', xpath: 'Device', parameters: { source: 'GUI' } }], {
-      timeoutMs,
-    });
+    try {
+      await this.send(
+        [{ id: 0, method: 'reboot', xpath: 'Device', parameters: { source: 'GUI' } }],
+        { timeoutMs },
+      );
+    } catch (err) {
+      // Tells a cut of the reboot request itself from a failed login before it.
+      err.phase = 'reboot';
+      throw err;
+    }
   }
 
   /** Free the session slot (the box only has a few). */
