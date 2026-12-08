@@ -1,67 +1,168 @@
-# Template de démonstration
+# Sagemcom F@st
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Suivez votre box **Sagemcom F@st** depuis Gladys Assistant : qui est à la maison, l'état de votre lien
+Internet et ses débits, le modèle et le firmware de la box, et un redémarrage si vous l'autorisez.
+Tout reste sur votre réseau local : l'intégration parle à la box par JSON-req, l'API de son interface
+web, sans aucun cloud.
 
-## Ce que vous obtenez
+Développée sans le matériel : vos retours sont les bienvenus, sur
+[les issues du projet](https://github.com/guim31/gladys-sagemcom/issues). Cette intégration n'est pas
+affiliée à Sagemcom.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Présentation
+
+- **Présence** : chaque appareil choisi (un téléphone, un portable, un NAS filaire) devient un
+  capteur de présence, présent tant que la box le voit en ligne, en Wi-Fi ou par câble.
+- **Box** : modèle, version du firmware, temps de fonctionnement, nombre d'appareils en ligne.
+- **Internet** : si le lien WAN de la box est établi (PPPoE pour la fibre et l'ADSL, IP pour le câble
+  et le DHCP), avec les débits descendant et montant quand le firmware expose les compteurs du WAN.
+- **Scènes** : un appareil suivi est arrivé ou parti, Internet coupé et rétabli.
+- **Redémarrage, désactivé par défaut** : depuis une scène ou depuis le widget.
+- **Widgets** : la box, et les appareils présents.
+
+Sagemcom fabrique les box de nombreux opérateurs (Vodafone, Bell, Optus, Orange Pologne, TalkTalk,
+Telekom…). La **Box SFR** et la **Bbox** ont leur propre API et leurs propres intégrations
+(`gladys-sfr-box`, `gladys-bbox`) ; un **Keenetic** ou une **FRITZ!Box** aussi. Cette intégration
+couvre les firmwares Sagemcom génériques, ceux que prend en charge l'intégration Home Assistant
+« Sagemcom F@st ».
+
+## Prérequis
+
+- Une box Sagemcom F@st dont l'interface web utilise l'API JSON-req (`/cgi/json-req`) : F@st 5280,
+  5366, 5370, 5655, 5670, 5866, 3864, 3896 et bien d'autres. Les firmwares les plus récents qui
+  n'offrent que l'API REST (`/api/v1`) ne sont pas encore pris en charge.
+- Le nom d'utilisateur et le mot de passe de l'interface web de la box.
+- Gladys Assistant 5.1 ou plus récent, sur le même réseau local que la box.
+
+### Trouver l'utilisateur et le mot de passe
+
+L'utilisateur est souvent `admin`, parfois `guest` ou celui imprimé sur l'étiquette sous la box, avec
+le mot de passe de l'interface web (pas la clé Wi-Fi, sauf si votre opérateur utilise la même).
+Ouvrez `http://192.168.1.1` (ou l'adresse de votre box) dans un navigateur et connectez-vous : le même
+utilisateur et le même mot de passe vont dans Gladys. Certains opérateurs fournissent un utilisateur
+en lecture seule : la lecture fonctionne, le redémarrage est refusé.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+- **Adresse de la box** : l'adresse locale de la box, ex. `192.168.1.1`, avec `:port` au besoin.
+  Commencez par `https://` si la box ne répond qu'en HTTPS (son certificat auto-signé est accepté).
+- **Nom d'utilisateur** et **Mot de passe** : ceux de l'interface web.
+- **Hachage du mot de passe** : **Automatique** essaie MD5, puis SHA-512, et garde celui qui marche.
+  Une box en SHA-512 note alors une connexion échouée à chaque démarrage de l'intégration : choisissez
+  **SHA-512** (ou **MD5**) à la main pour l'éviter. « Tester la connexion » indique celui utilisé.
+- **Intervalle de rafraîchissement** : de 15 secondes à 2 minutes (30 secondes par défaut). Une
+  requête par lecture.
+- **Délai de départ (minutes)** : un appareil qui n'est plus vu ne compte comme absent qu'après ce
+  délai (5 minutes par défaut, de 0 à 60).
+- **Autoriser le redémarrage** : désactivé par défaut. Activé, l'action de scène et le bouton du
+  widget peuvent redémarrer la box.
+- **Langue des noms** : langue des noms d'appareils et de fonctionnalités (français par défaut),
+  fixés quand un appareil est ajouté à Gladys.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+## Appareils
 
-## Actions
+Ouvrez l'onglet **Découverte** de l'intégration : la box d'abord, puis les appareils qu'elle connaît,
+les suivis d'abord, puis ceux qui ont un nom, puis les plus récemment vus (250 au plus).
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+### La box
 
-## Scènes
+Nommée d'après son modèle (« Sagemcom F@st 5670 »), avec les fonctionnalités que le firmware offre :
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+| Fonctionnalité          | Signification                                                      |
+| ----------------------- | ------------------------------------------------------------------ |
+| Temps de fonctionnement | heures depuis le dernier démarrage de la box                       |
+| Version du firmware     | la version logicielle de la box                                    |
+| Internet disponible     | 1 tant que le lien WAN est établi (PPPoE connecté, ou IP adressée) |
+| Débit descendant        | Mbit/s reçus sur le WAN, moyenne sur l'intervalle                  |
+| Débit montant           | Mbit/s envoyés sur le WAN, moyenne sur l'intervalle                |
+| Appareils connectés     | appareils en ligne sur la box (Wi-Fi et câble)                     |
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+Les débits demandent les compteurs d'octets du WAN, que certains firmwares n'exposent pas : les deux
+fonctionnalités n'apparaissent alors pas. Le premier débit arrive à la deuxième lecture.
 
-## Tableau de bord
+### Appareils du réseau (présence)
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Chaque appareil ajouté reçoit une fonctionnalité, **Présence** : 1 tant que la box le voit en ligne,
+0 une fois qu'il n'a pas été vu pendant le délai de départ. Un téléphone en veille quitte le Wi-Fi
+quelques minutes : gardez un délai de quelques minutes. Quand la box est illisible, les présences ne
+changent pas.
+
+## Widgets
+
+- **Box Sagemcom** : débits descendant et montant, appareils en ligne, état d'Internet, temps de
+  fonctionnement et firmware, et un bouton **Redémarrer** avec confirmation quand le redémarrage est
+  autorisé. Réglages : afficher les débits, afficher le bouton Redémarrer.
+- **Appareils présents** : les appareils suivis avec le nom que vous leur avez donné dans Gladys,
+  présents d'abord, et depuis quand un absent est parti. Réglage : tous les appareils suivis, ou
+  appareils présents seulement.
+
+## Déclencheurs de scène
+
+- **Un appareil suivi est arrivé** : un des appareils ajoutés à Gladys est de nouveau en ligne.
+  Variables : appareil, nom de l'appareil, adresse MAC, adresse IP.
+- **Un appareil suivi est parti** : un des appareils ajoutés à Gladys n'a pas été vu pendant le
+  délai de départ. Mêmes variables.
+- **Internet coupé** : le lien WAN de la box tombe. Variable : lien WAN.
+- **Internet rétabli** : le lien WAN est rétabli. Variables : lien WAN, durée de la coupure
+  (minutes).
+
+Aucun événement à la première lecture après un démarrage, seulement sur un changement.
+
+## Actions de scène
+
+- **Redémarrer la box Sagemcom** : redémarre la box ; le réseau est coupé quelques minutes. Nécessite
+  « Autoriser le redémarrage » : sinon la scène affiche le refus en rouge.
+
+## Actions de configuration
+
+- **Tester la connexion** : se reconnecte et lit la box, puis affiche le modèle, le firmware, le
+  hachage utilisé, le lien WAN, si les débits sont disponibles et le nombre d'appareils. Un échec
+  s'affiche en rouge avec sa raison.
+
+## Exemples de scènes
+
+- « Quand **Un appareil suivi est parti** et que personne n'est présent, éteindre les lumières. »
+- « Quand **Internet coupé**, m'envoyer un message ; quand **Internet rétabli**, me dire combien de
+  temps ça a duré. »
+- « Chaque lundi à 4 h, **Redémarrer la box Sagemcom** » (avec « Autoriser le redémarrage »).
+
+## Utilisation du réseau
+
+Une requête HTTP vers la box par lecture, sur le réseau local, par la session ouverte au démarrage
+(l'intégration se déconnecte quand elle s'arrête). La box n'a que quelques sessions : l'intégration
+en utilise une. Le mot de passe ne circule jamais, seulement des empreintes MD5 ou SHA-512 salées.
+Rien ne part sur Internet.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **La box ne répond pas** : vérifiez l'adresse, et que Gladys l'atteint (même réseau).
+- **Pas d'interface JSON-req Sagemcom ici** : un autre appareil répond à cette adresse, ou votre
+  firmware n'a que l'API REST (pas encore prise en charge : indiquez-nous le modèle dans les issues).
+- **Nom d'utilisateur ou mot de passe refusé** : vérifiez-les dans l'interface web de la box. Après
+  un refus, l'intégration attend une heure avant de réessayer, pour que la box ne se verrouille pas ;
+  enregistrer la configuration ou « Tester la connexion » réessaie tout de suite.
+- **Trop de connexions échouées** : la box refuse toute connexion un moment ; attendez, puis testez
+  de nouveau.
+- **Toutes les sessions de la box sont prises** : déconnectez-vous de l'interface web, ou fermez
+  l'autre outil connecté à la box.
+- **Refusé par la box : cet utilisateur n'a pas le droit** : un utilisateur en lecture seule ne peut
+  pas redémarrer la box.
+
+`LOG_LEVEL=debug` montre chaque lecture dans les logs de l'intégration ; jamais un mot de passe ni
+une empreinte.
+
+## Limites
+
+- Développée et testée sans le matériel, contre une simulation fidèle de l'API (firmwares MD5 et
+  SHA-512) construite à partir de vraies réponses publiées par les projets ci-dessous.
+- Les firmwares REST seul (`/api/v1`) ne sont pas pris en charge.
+- La présence suit la table des hôtes de la box : un appareil derrière un répéteur d'une autre marque
+  peut être vu comme le répéteur.
+- Les débits sont des moyennes sur l'intervalle de rafraîchissement, pas des pointes.
+- Rien d'autre n'est modifié dans la box : ni Wi-Fi, ni redirection de ports, ni contrôle parental.
+
+## Retours
+
+Signalez un bug ou un modèle qui fonctionne dans
+[les issues du projet](https://github.com/guim31/gladys-sagemcom/issues). Protocole repris de
+python-sagemcom-api (MIT) et sagemcom_fast_exporter (MIT).
